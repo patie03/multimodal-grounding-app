@@ -1,0 +1,16 @@
+# Option B: run both containers locally -> http://localhost:3000
+services:
+  backend:
+    build: ./backend
+    env_file: ./backend/.env          # needs OPENAI_API_KEY
+    environment:
+      ALLOWED_ORIGINS: http://localhost:3000
+    ports: ["8000:8000"]
+    mem_limit: 1g
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000   # the browser calls the backend directly
+    ports: ["3000:3000"]
+    depends_on: [backend]
