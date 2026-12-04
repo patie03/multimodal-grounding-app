@@ -225,4 +225,4 @@ Test: `test_api_key_pasted_with_trailing_newline_is_cleaned`.
 - [ ] `uv run pytest -v` passes on my Mac
 - [ ] `npm test` (Test 5) passes on my Mac
 - [x] A real voice query shows its transcript in the UI (WebM accepted by Whisper)
-- [ ] Boxes stay on the image when I resize the browser window
+- [x] Boxes stay on the image when I resize the browser window

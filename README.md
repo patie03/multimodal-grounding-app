@@ -6,7 +6,7 @@ An inspector uploads a photo, **asks a question out loud**, and watches the answ
 - **Backend:** FastAPI (Python 3.11, uv), Pillow, OpenAI Whisper (speech-to-text), GPT-4o (vision + grounding), `sse-starlette`
 - **Live app:** https://multimodal-grounding-app.vercel.app
 - **Backend API:** https://multimodal-grounding-app.onrender.com (health check: `/health`)
-- **Video walkthrough:** _add your YouTube link here_
+- **Video walkthrough (5:45):** https://youtu.be/FFcDH0Oi_Kg
 
 ## System architecture
 
