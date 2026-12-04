@@ -191,6 +191,25 @@ async with stream:          # the OpenAI AsyncStream itself
 ```
 Every generator level closes the one below it. In the browser, the `AbortController` cancels the fetch, blob URLs are revoked, and microphone tracks plus the `AudioContext` are released. Test: `test_closing_the_stream_early_closes_the_model_stream`.
 
+### Bug 6 (found after deploying): the key worked locally but "could not reach the model provider" on Render
+Locally everything worked. On Render the very first call failed in under a second with the UI message *"Could not reach the model provider."* The key was correct. I had copied it with a shell command (`grep … | pbcopy`), which also copied the line's **trailing newline**, and pasted that into Render's environment variable box. `python-dotenv` strips it locally; Render keeps it. The SDK puts the key in the `Authorization` header, and a header value ending in `\n` is illegal HTTP:
+
+```text
+h11.LocalProtocolError: Illegal header value b'Bearer sk-abc\n'
+```
+The OpenAI SDK reports that as `APIConnectionError`, so it looked like a network problem.
+
+**Before**
+```python
+return cls(AsyncOpenAI(timeout=120, max_retries=1))      # reads OPENAI_API_KEY as-is
+```
+**After**
+```python
+api_key = (os.getenv("OPENAI_API_KEY") or "").strip().strip('"').strip("'")
+return cls(AsyncOpenAI(api_key=api_key, timeout=120, max_retries=1))
+```
+Test: `test_api_key_pasted_with_trailing_newline_is_cleaned`.
+
 ### Smaller fixes
 - **SSE framing:** `data:` is always JSON (`{"delta": "..."}`), so tokens containing newlines can't break events. The client parser buffers until the blank line, handles `\r\n` and ignores `: ping` comments.
 - **Bad input is a normal 4xx:** validation happens before the stream opens, so the browser gets a clear `400`/`413` instead of a half-open stream.
@@ -205,5 +224,5 @@ Every generator level closes the one below it. In the browser, the `AbortControl
 ## 5. My verification (tick after doing it myself)
 - [ ] `uv run pytest -v` passes on my Mac
 - [ ] `npm test` (Test 5) passes on my Mac
-- [ ] A real voice query shows its transcript in the UI (WebM accepted by Whisper)
+- [x] A real voice query shows its transcript in the UI (WebM accepted by Whisper)
 - [ ] Boxes stay on the image when I resize the browser window

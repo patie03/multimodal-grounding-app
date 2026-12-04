@@ -4,8 +4,8 @@ An inspector uploads a photo, **asks a question out loud**, and watches the answ
 
 - **Frontend:** Next.js 16 (App Router, React 19, TypeScript, Tailwind CSS 4, Lucide icons)
 - **Backend:** FastAPI (Python 3.11, uv), Pillow, OpenAI Whisper (speech-to-text), GPT-4o (vision + grounding), `sse-starlette`
-- **Live app:** _add your Vercel URL here_
-- **Backend API:** _add your Render URL here_
+- **Live app:** https://multimodal-grounding-app.vercel.app
+- **Backend API:** https://multimodal-grounding-app.onrender.com (health check: `/health`)
 - **Video walkthrough:** _add your YouTube link here_
 
 ## System architecture
@@ -186,7 +186,8 @@ Full details, reproductions and diffs are in [`ai_prompt_log.md`](ai_prompt_log.
 2. **Canvas coordinate drift:** the draft positioned boxes with percentages of the container. With `object-fit: contain` on a wide photo, the box was **74 px too high and 54 % too tall** at 1440×900. Fixed with the letterbox-aware projection and a `ResizeObserver`.
 3. **WebM rejected by Whisper:** the draft passed raw bytes, so the SDK uploaded them as `filename="upload"` with no extension. Fixed by sniffing the bytes and naming the file `audio.webm` (`.m4a` for Safari).
 4. **EXIF orientation + memory:** the draft sent portrait phone photos to the model sideways (2048×1536 instead of 1536×2048) and accepted any image size. Fixed with `exif_transpose`, a 2048 px cap, a 15 MB upload limit and a pixel limit.
-5. **Stream leak on disconnect:** after a client disconnects, the draft left the model stream open. Fixed with `aclosing()` at every generator level (tested).
+5. **Key with an invisible newline on Render:** the pasted key ended in `\n`, an illegal HTTP header value that the SDK reports as a connection error. The key is now trimmed (tested).
+6. **Stream leak on disconnect:** after a client disconnects, the draft left the model stream open. Fixed with `aclosing()` at every generator level (tested).
 
 ## Known limitations
 - GPT-4o's boxes are approximate; models trained for grounding (e.g. Gemini) are tighter. The parser and canvas don't depend on the model.

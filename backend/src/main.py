@@ -32,7 +32,7 @@ app.add_middleware(
 
 
 def get_engine() -> MultimodalEngine | None:
-    if app.state.engine is None and os.getenv("OPENAI_API_KEY"):
+    if app.state.engine is None and (os.getenv("OPENAI_API_KEY") or "").strip():
         app.state.engine = MultimodalEngine.from_env()
     return app.state.engine
 

@@ -124,3 +124,11 @@ async def test_openai_sdk_sends_the_webm_payload_with_the_right_filename():
     assert b'filename="audio.webm"' in seen["body"]
     assert b"Content-Type: audio/webm" in seen["body"]
     assert WEBM_MAGIC in seen["body"]
+
+
+def test_api_key_pasted_with_trailing_newline_is_cleaned(monkeypatch):
+    """Regression: a key copied with `pbcopy` kept its newline on Render -> 'connection error'."""
+    from src.multimodal_engine import MultimodalEngine
+    monkeypatch.setenv("OPENAI_API_KEY", '  "sk-test-123"\n')
+    engine = MultimodalEngine.from_env()
+    assert engine.client.api_key == "sk-test-123"

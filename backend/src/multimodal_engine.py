@@ -146,7 +146,10 @@ class MultimodalEngine:
     def from_env(cls) -> "MultimodalEngine":
         from openai import AsyncOpenAI
 
-        return cls(AsyncOpenAI(timeout=120, max_retries=1))
+        # Keys pasted into a hosting dashboard often carry an invisible trailing newline or spaces.
+        # Inside an HTTP header that is invalid, and the SDK reports it as a *connection* error.
+        api_key = (os.getenv("OPENAI_API_KEY") or "").strip().strip('"').strip("'")
+        return cls(AsyncOpenAI(api_key=api_key, timeout=120, max_retries=1))
 
     # --- I/O seams (overridden by the tests' fake engine) -------------------------------
     async def transcribe(self, audio: PreparedAudio) -> str:
